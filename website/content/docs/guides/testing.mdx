@@ -1,0 +1,42 @@
+---
+title: Testing with Jest
+description: "A ready-made Jest mock of the module, so tests run without the native code."
+---
+
+The package ships a mock at `@magrinj/expo-quick-look/mock`. Every function is a `jest.fn`:
+
+| Function | Resolves with |
+| --- | --- |
+| `previewFile`, `previewFiles` | `undefined` |
+| `canPreview` | `true` |
+| `generateThumbnail` | `{ uri: '', width: 0, height: 0 }` |
+| `addListener` | `{ remove: jest.fn() }` |
+
+## Use it
+
+In a test file, or once in your Jest setup file:
+
+```ts
+jest.mock('@magrinj/expo-quick-look', () => require('@magrinj/expo-quick-look/mock'));
+```
+
+Then assert on the calls, or change what a function returns:
+
+```ts
+import ExpoQuickLook from '@magrinj/expo-quick-look';
+
+it('opens the invoice', async () => {
+  await openInvoice('42');
+
+  expect(ExpoQuickLook.previewFile).toHaveBeenCalledWith(
+    expect.objectContaining({ uri: 'https://api.example.com/invoices/42' }),
+  );
+});
+
+it('shows an error when the download fails', async () => {
+  jest.mocked(ExpoQuickLook.previewFile).mockRejectedValueOnce(new Error('Network error: HTTP 401'));
+  // ...
+});
+```
+
+`openInvoice` stands for your own code.

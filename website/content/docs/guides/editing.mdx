@@ -1,0 +1,57 @@
+---
+title: Editing and markup
+description: "Let users mark up files in QuickLook on iOS, into a copy or into the original."
+---
+
+<Callout title="iOS only">
+
+`editingMode` is ignored on Android and the web.
+
+</Callout>
+
+QuickLook has markup tools for the formats that support them, such as PDFs and images. `editingMode`
+decides whether they show up and where the result goes:
+
+| Mode | Result | Event |
+| --- | --- | --- |
+| `'disabled'` (default) | Read only | None |
+| `'createCopy'` | Edits are saved to a new file; the original is untouched | `onSavedEditedCopy` |
+| `'updateContents'` | Edits are written to the original file | `onEditedFile` |
+
+## Into a copy
+
+```ts
+const subscription = ExpoQuickLook.addListener('onSavedEditedCopy', ({ originalPath, editedPath }) => {
+  console.log(`${originalPath} was edited into ${editedPath}`);
+});
+
+await ExpoQuickLook.previewFile({ uri: imagePath, editingMode: 'createCopy' });
+subscription.remove();
+```
+
+## Into the original
+
+```ts
+const subscription = ExpoQuickLook.addListener('onEditedFile', ({ filePath }) => {
+  console.log(`${filePath} was updated`);
+});
+
+await ExpoQuickLook.previewFile({ uri: imagePath, editingMode: 'updateContents' });
+subscription.remove();
+```
+
+<Callout type="warn" title="Remote files">
+
+A URL is previewed from a temporary download that is deleted when the preview closes. With
+`'updateContents'`, the edits go into that download and are lost. Download the file yourself, then
+preview the local copy.
+
+</Callout>
+
+## Order of events
+
+1. The user taps the markup button, edits, and taps Done.
+2. `onSavedEditedCopy` or `onEditedFile` fires.
+3. The user closes the preview: `onWillDismiss`, then `onDismiss`, then the promise resolves.
+
+See [Events](/docs/guides/events) for the dismiss events.

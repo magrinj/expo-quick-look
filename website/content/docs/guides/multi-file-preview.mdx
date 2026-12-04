@@ -1,0 +1,43 @@
+---
+title: Multi-file preview
+description: "Open several files in one QuickLook preview on iOS, with swipe navigation."
+---
+
+<Callout title="iOS and web">
+
+On iOS, `previewFiles` opens one preview with all the files. On the web it opens one tab per file.
+Android has no `previewFiles`: open files one at a time with `previewFile`.
+
+</Callout>
+
+```ts
+await ExpoQuickLook.previewFiles({
+  uris: [pdfPath, imagePath, 'https://example.com/notes.txt'],
+  initialIndex: 1,
+});
+```
+
+The user swipes between files, and QuickLook's list button shows them all.
+
+- Local paths and URLs can be mixed. URLs are downloaded one after the other before the preview
+  opens, with the same `requestOptions` for each.
+- `initialIndex` picks the first file shown. It defaults to `0` and is clamped to the list.
+- `editingMode` applies to every file. See [Editing and markup](/docs/guides/editing).
+- An empty `uris` rejects with `File list must not be empty`.
+
+The promise resolves when the user closes the preview, and the downloaded copies are deleted then.
+
+## Only on supported platforms
+
+```ts
+import { Platform } from 'react-native';
+
+if (Platform.OS === 'android') {
+  await ExpoQuickLook.previewFile({ uri: uris[0] });
+} else {
+  await ExpoQuickLook.previewFiles({ uris });
+}
+```
+
+On the web, browsers usually block every tab after the first unless the call comes straight from a
+tap. See [Web](/docs/guides/web).

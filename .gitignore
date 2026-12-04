@@ -57,13 +57,8 @@ yarn-error.log
 .expo/*
 
 # Docs (internal specs/plans)
-docs/
+/docs/
 
-# Docusaurus
-website/build/
-website/.docusaurus/
-website/docs/api/
-!website/docs/
 
 # Serena
 .serena

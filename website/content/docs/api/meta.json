@@ -1,0 +1,4 @@
+{
+  "title": "API",
+  "pages": ["preview-file", "preview-files", "can-preview", "generate-thumbnail", "events", "types"]
+}

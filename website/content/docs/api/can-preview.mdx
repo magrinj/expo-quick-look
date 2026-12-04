@@ -1,0 +1,30 @@
+---
+title: canPreview
+description: "Check whether a file can be previewed before opening it."
+---
+
+```ts
+canPreview(uri: string): Promise<boolean>
+```
+
+```ts
+if (await ExpoQuickLook.canPreview(path)) {
+  await ExpoQuickLook.previewFile({ uri: path });
+} else {
+  showUnsupportedMessage();
+}
+```
+
+Nothing is downloaded. The answer depends on the platform and on whether `uri` is a URL:
+
+| Platform | Local file | URL |
+| --- | --- | --- |
+| iOS | `QLPreviewController.canPreview` on the file | `true` if the URL path has an extension |
+| Android | An installed app handles the file's MIME type | An installed app handles the MIME type of the URL's extension; `false` without one |
+| Web | `true` | `true` |
+
+- On iOS, a local file that does not exist rejects with `File does not exist at path: …`.
+- On Android, the MIME type comes from the extension, or from the file's first bytes when the
+  extension is unknown.
+- For a URL, the check is only as good as the extension in the path. A download URL with no extension
+  returns `false` on Android even when [`previewFile`](/docs/api/preview-file) would open it.

@@ -1,0 +1,42 @@
+---
+title: generateThumbnail
+description: "Render a PNG thumbnail of a local file on iOS."
+---
+
+```ts
+generateThumbnail(options: ThumbnailOptions): Promise<ThumbnailResult>
+```
+
+iOS only. The Android module does not define it, and on the web it rejects with `ERR_UNAVAILABLE`.
+
+```ts
+const { uri, width, height } = await ExpoQuickLook.generateThumbnail({
+  uri: pdfPath,
+  size: { width: 200, height: 200 },
+  scale: 2,
+});
+```
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `uri` | `string` | A local path or `file://` URI. |
+| `size` | `{ width: number; height: number }` | The size to fit, in points. |
+| `scale` | `number` | Pixels per point. Defaults to the screen scale. |
+
+## Result
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `uri` | `string` | `file://` URI of a PNG in the temporary directory. Not deleted by the module. |
+| `width` | `number` | Width in pixels. |
+| `height` | `number` | Height in pixels. |
+
+## Rejections
+
+- `generateThumbnail does not support remote URLs. Download the file locally first.`
+- `File does not exist at path: …`
+- `Failed to generate thumbnail for file: …`, or QuickLook's own error when it cannot render the file.
+
+See the [Thumbnails guide](/docs/guides/thumbnails).

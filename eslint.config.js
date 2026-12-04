@@ -25,13 +25,6 @@ module.exports = defineConfig([
     },
   },
   {
-    files: ["website/**/*.{ts,tsx,js,jsx}"],
-    rules: {
-      "import/no-unresolved": "off",
-      "import/no-named-as-default": "off",
-    },
-  },
-  {
     ignores: [
       "build/**",
       "node_modules/**",
@@ -39,9 +32,7 @@ module.exports = defineConfig([
       "ios/**",
       "android/**",
       "docs/**",
-      "website/build/**",
-      "website/.docusaurus/**",
-      "website/docs/api/**",
+      "website/**",
       "example/*.js",
       "example/.expo/**",
       "example/ios/**",

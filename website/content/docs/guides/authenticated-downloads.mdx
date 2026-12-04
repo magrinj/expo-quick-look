@@ -1,0 +1,58 @@
+---
+title: Authenticated downloads
+description: "Send headers with the download, for tokens, API keys or anything else your server expects."
+---
+
+`requestOptions.headers` is sent with the download request on iOS and Android:
+
+```ts
+await ExpoQuickLook.previewFile({
+  uri: 'https://api.example.com/documents/123/download',
+  requestOptions: {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'X-Request-ID': requestId,
+    },
+  },
+});
+```
+
+Headers are ignored for local files, and on the web, where the browser opens the URL without them.
+
+## Several files
+
+With [`previewFiles`](/docs/api/preview-files), the same headers go with every download:
+
+```ts
+await ExpoQuickLook.previewFiles({
+  uris: [
+    'https://api.example.com/documents/1/download',
+    'https://api.example.com/documents/2/download',
+  ],
+  requestOptions: { headers: { Authorization: `Bearer ${token}` } },
+});
+```
+
+## An expired token
+
+A 401 or 403 rejects the promise with `Network error: HTTP 401` (or `403`), so you can refresh the
+token and try again:
+
+```ts
+async function openDocument(uri: string) {
+  const open = (token: string) =>
+    ExpoQuickLook.previewFile({
+      uri,
+      requestOptions: { headers: { Authorization: `Bearer ${token}` } },
+    });
+
+  try {
+    await open(await getToken());
+  } catch (error) {
+    if (!(error as Error).message.includes('HTTP 401')) throw error;
+    await open(await refreshToken());
+  }
+}
+```
+
+`getToken` and `refreshToken` stand for your own auth code.

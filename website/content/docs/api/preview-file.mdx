@@ -1,0 +1,47 @@
+---
+title: previewFile
+description: "Open one file, local or remote, in the platform's viewer."
+---
+
+```ts
+previewFile(options: PreviewFileOptions): Promise<void>
+```
+
+```ts
+await ExpoQuickLook.previewFile({
+  uri: 'https://example.com/report.pdf',
+  requestOptions: { headers: { Authorization: `Bearer ${token}` } },
+  editingMode: 'createCopy',
+  chooserTitle: 'Open with',
+});
+```
+
+## Options
+
+| Option | Type | Platforms | Description |
+| --- | --- | --- | --- |
+| `uri` | `string` | All | A URL, a `file://` URI or an absolute path. |
+| `requestOptions` | `{ headers?: Record<string, string> }` | iOS, Android | Headers for the download. Ignored for local files. |
+| `editingMode` | `'disabled' \| 'createCopy' \| 'updateContents'` | iOS | Defaults to `'disabled'`. See [Editing and markup](/docs/guides/editing). |
+| `chooserTitle` | `string` | Android | Title of the chooser. Defaults to `'Open file with'`. |
+
+## When it resolves
+
+| Platform | What it does | Resolves |
+| --- | --- | --- |
+| iOS | Presents `QLPreviewController` over the current screen | When the preview has closed, after `onDismiss` |
+| Android | Starts an `ACTION_VIEW` chooser | Once the chooser is started |
+| Web | Opens the URL in a new tab | At once |
+
+## Rejections
+
+| Message | Platforms |
+| --- | --- |
+| `File does not exist at path: …` (iOS), `File not found at path: …` (Android) | iOS, Android |
+| `Invalid file URL: …` | iOS |
+| `Network error: HTTP <status>` or `Network error: <reason>` | iOS, Android |
+| `Download timed out after 30 seconds` | iOS, Android |
+| `Cannot determine currently presented view controller` | iOS |
+| `Current activity not found` | Android |
+
+See [Troubleshooting](/docs/troubleshooting) for causes.

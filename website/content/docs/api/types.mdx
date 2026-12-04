@@ -1,0 +1,58 @@
+---
+title: Types
+description: "Every type the package exports."
+---
+
+```ts
+import type {
+  PreviewFileOptions,
+  PreviewFilesOptions,
+  RequestOptions,
+  EditingMode,
+  ThumbnailOptions,
+  ThumbnailResult,
+  WillDismissEvent,
+  DismissEvent,
+  EditedFileEvent,
+  SavedEditedCopyEvent,
+} from '@magrinj/expo-quick-look';
+```
+
+```ts
+type EditingMode = 'disabled' | 'createCopy' | 'updateContents';
+
+type RequestOptions = {
+  headers?: Record<string, string>;
+};
+
+type PreviewFileOptions = {
+  uri: string;
+  requestOptions?: RequestOptions;
+  chooserTitle?: string; // Android
+  editingMode?: EditingMode; // iOS
+};
+
+type PreviewFilesOptions = {
+  uris: string[];
+  requestOptions?: RequestOptions;
+  initialIndex?: number;
+  editingMode?: EditingMode;
+};
+
+type ThumbnailOptions = {
+  uri: string;
+  size: { width: number; height: number };
+  scale?: number;
+};
+
+type ThumbnailResult = {
+  uri: string;
+  width: number;
+  height: number;
+};
+
+type WillDismissEvent = object;
+type DismissEvent = object;
+type EditedFileEvent = { filePath: string };
+type SavedEditedCopyEvent = { originalPath: string; editedPath: string };
+```

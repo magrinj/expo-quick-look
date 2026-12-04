@@ -1,0 +1,59 @@
+---
+title: Remote files
+description: "Pass a URL: the module downloads the file, names it so the viewer knows its type, and previews it."
+---
+
+Any `uri` that starts with `http://` or `https://` is downloaded before the preview opens:
+
+```ts
+await ExpoQuickLook.previewFile({ uri: 'https://example.com/report.pdf' });
+```
+
+On the web the browser fetches the URL itself; the rest of this page is about iOS and Android.
+
+## How the file is named
+
+Viewers pick a file's type from its extension, and many download URLs have none. The module names the
+download from the first of these that gives an extension:
+
+1. The filename in the `Content-Disposition` header.
+2. The last segment of the URL path.
+3. An extension inferred from the `Content-Type` header.
+
+So an endpoint like `https://api.example.com/documents/123/download` that answers with
+`Content-Type: application/pdf` still opens as a PDF.
+
+## Where it goes
+
+| Download | iOS | Android |
+| --- | --- | --- |
+| Folder | `Caches/expo-quick-look` | `cacheDir/expo-quick-look` |
+| File name | A UUID plus the extension | A timestamp, then the resolved name |
+| Deleted | When the preview closes or fails, and the whole folder when the module starts | Not by the module |
+
+On Android the downloads stay in the app's cache directory, which the system can clear when storage
+runs low. Delete the folder yourself if you need to.
+
+## Timeouts and errors
+
+Both platforms give up after 30 seconds without a connection or data. The promise then rejects with
+`Download timed out after 30 seconds`.
+
+A response outside the 2xx range rejects with `Network error: HTTP <status>`, and a failed connection
+with `Network error: <reason>`:
+
+```ts
+try {
+  await ExpoQuickLook.previewFile({ uri: 'https://example.com/report.pdf' });
+} catch (error) {
+  console.error((error as Error).message); // "Network error: HTTP 404"
+}
+```
+
+## Checking a URL first
+
+[`canPreview`](/docs/api/can-preview) does not download anything. For a URL it only looks at the
+extension in the path, so it returns `false` for a URL without one, even if the download would preview
+fine.
+
+For headers and tokens, see [Authenticated downloads](/docs/guides/authenticated-downloads).
