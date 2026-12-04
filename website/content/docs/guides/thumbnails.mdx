@@ -1,0 +1,45 @@
+---
+title: Thumbnails
+description: "Render a PNG thumbnail of a local file with QLThumbnailGenerator on iOS."
+---
+
+<Callout title="iOS only">
+
+Android has no `generateThumbnail`, and on the web it rejects with `ERR_UNAVAILABLE`.
+
+</Callout>
+
+```ts
+const thumbnail = await ExpoQuickLook.generateThumbnail({
+  uri: pdfPath,
+  size: { width: 200, height: 200 },
+});
+// <Image source={{ uri: thumbnail.uri }} style={{ width: 200, height: 200 }} />
+```
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `uri` | `string` | A local path or `file://` URI. URLs are rejected. |
+| `size` | `{ width, height }` | The size to fit, in points. |
+| `scale` | `number` | Pixels per point. Defaults to the screen scale. |
+
+## The result
+
+`generateThumbnail` resolves with `{ uri, width, height }`:
+
+- `uri` is a PNG in the app's temporary directory. The module does not delete it.
+- `width` and `height` are in pixels: the rendered size times the scale. QuickLook keeps the file's
+  aspect ratio, so one side can be smaller than requested.
+
+A `scale` of `3` gives the same pixels on every device:
+
+```ts
+await ExpoQuickLook.generateThumbnail({ uri: pdfPath, size: { width: 200, height: 200 }, scale: 3 });
+```
+
+## Remote files
+
+A URL rejects with `generateThumbnail does not support remote URLs. Download the file locally first.`
+Download it with `expo-file-system` or `fetch`, then pass the local path.

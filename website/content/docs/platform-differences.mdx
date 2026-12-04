@@ -1,0 +1,61 @@
+---
+title: Platform differences
+description: "Same API, three different viewers: what changes on iOS, Android and the web."
+---
+
+| Feature | iOS | Android | Web |
+| --- | --- | --- | --- |
+| Viewer | QuickLook, in your app | An app the user picks | A new browser tab |
+| `previewFile` resolves | When the preview closes | Once the chooser starts | At once |
+| `previewFiles` | One swipeable preview | Not available | One tab per file |
+| `canPreview` | Asks QuickLook | Looks for an app for the MIME type | Always `true` |
+| `generateThumbnail` | Yes | Not available | Rejects |
+| Editing | Yes | No | No |
+| Events | All four | None | None |
+| URLs | Downloaded, then previewed | Downloaded, then shared | Opened by the browser |
+| Headers | Sent | Sent | Ignored |
+| Downloads deleted | When the preview closes | No | Not applicable |
+| `chooserTitle` | Ignored | Used | Ignored |
+
+## iOS
+
+The preview is a modal over your app, so you know when it ends: the promise resolves after the user
+closes it, and the [events](/docs/guides/events) tell you about edits and the dismiss animation.
+Cleaning up after a preview is safe once the promise resolves:
+
+```ts
+await ExpoQuickLook.previewFile({ uri: path });
+// The preview is closed.
+```
+
+## Android
+
+The file goes to another app through an `ACTION_VIEW` intent, shared as a `content://` URI with read
+permission. Your app moves to the background, and the module cannot know when the user is done:
+
+```ts
+await ExpoQuickLook.previewFile({ uri: path, chooserTitle: 'Open with' });
+// The chooser is up. The user may still be viewing the file.
+```
+
+Do not delete the file right after the promise resolves: the other app may not have read it yet.
+
+What opens the file depends on the apps installed. If none handles the type, the chooser has nothing
+to offer; check with [`canPreview`](/docs/api/can-preview) first.
+
+## Web
+
+See [Web](/docs/guides/web): new tabs, no headers, and pop-up blockers.
+
+## Cross-platform code
+
+```ts
+import { Platform } from 'react-native';
+
+async function openFiles(uris: string[]) {
+  if (Platform.OS === 'android') {
+    return ExpoQuickLook.previewFile({ uri: uris[0] });
+  }
+  return ExpoQuickLook.previewFiles({ uris });
+}
+```

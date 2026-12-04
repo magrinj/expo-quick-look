@@ -1,0 +1,4 @@
+{
+  "title": "Guides",
+  "pages": ["remote-files", "authenticated-downloads", "multi-file-preview", "editing", "events", "thumbnails", "web", "testing"]
+}

@@ -1,0 +1,37 @@
+---
+title: previewFiles
+description: "Open several files in one swipeable QuickLook preview on iOS, or in several tabs on the web."
+---
+
+```ts
+previewFiles(options: PreviewFilesOptions): Promise<void>
+```
+
+Available on iOS and the web. The Android module does not define it, so check `Platform.OS` first.
+
+```ts
+await ExpoQuickLook.previewFiles({
+  uris: [pdfPath, 'https://example.com/photo.jpg'],
+  initialIndex: 0,
+  editingMode: 'disabled',
+});
+```
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `uris` | `string[]` | URLs, `file://` URIs or absolute paths. Must not be empty. |
+| `initialIndex` | `number` | The file shown first. Defaults to `0`, clamped to the list. iOS only. |
+| `requestOptions` | `{ headers?: Record<string, string> }` | Headers for every download. iOS only. |
+| `editingMode` | `'disabled' \| 'createCopy' \| 'updateContents'` | Applies to every file. iOS only. |
+
+## Behavior
+
+- **iOS** downloads the URLs one after the other, then presents one preview with all the files. The
+  promise resolves when it closes, and the downloads are deleted then.
+- **Web** calls `window.open` for each URI, in order, and resolves at once. See
+  [Web](/docs/guides/web) about pop-up blockers.
+
+Besides the [`previewFile` rejections](/docs/api/preview-file#rejections), an empty `uris` rejects with
+`File list must not be empty` on iOS.

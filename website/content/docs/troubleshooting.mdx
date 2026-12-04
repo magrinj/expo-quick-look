@@ -1,0 +1,51 @@
+---
+title: Troubleshooting
+description: "Error messages, what causes them, and other surprises."
+---
+
+## Error messages
+
+| Message | Platform | Cause |
+| --- | --- | --- |
+| `File does not exist at path: …` | iOS | No file at that path. Check the path, or that the download finished. |
+| `File not found at path: …` | Android | Same. |
+| `Invalid file URL: …` | iOS | The `uri` could not be parsed as a URL. |
+| `File list must not be empty` | iOS | `previewFiles` got an empty `uris`. |
+| `Network error: HTTP <status>` | iOS, Android | The server answered outside 2xx. A 401 or 403 usually means a missing or expired token. |
+| `Network error: <reason>` | iOS, Android | The request failed: offline, DNS, TLS, refused connection. |
+| `Download timed out after 30 seconds` | iOS, Android | No connection or no data for 30 seconds. |
+| `generateThumbnail does not support remote URLs. Download the file locally first.` | iOS | Thumbnails need a local file. |
+| `Failed to generate thumbnail for file: …` | iOS | QuickLook rendered nothing usable. |
+| `Cannot determine currently presented view controller` | iOS | The module found no view controller to present the preview on. |
+| `Current activity not found` | Android | The module found no activity to start the chooser from. |
+| `ERR_UNAVAILABLE` | Web | `generateThumbnail` is not available on the web. |
+
+## "Cannot find native module 'ExpoQuickLook'"
+
+The app was built without the module. It is not in Expo Go: rebuild your
+[development build](/docs/installation#rebuild-the-app) after installing.
+
+## `previewFiles` or `generateThumbnail` throws on Android
+
+Android has neither `previewFiles` nor `generateThumbnail`. Check `Platform.OS` before calling them.
+
+## A local file does not open on Android
+
+The bundled `FileProvider` only shares files from the app's cache and files directories and from
+external storage. A file elsewhere makes `FileProvider` throw, and the promise rejects. Copy the file
+into the cache directory first.
+
+## The QuickLook title is a long id
+
+QuickLook shows the file name without its extension. Downloads are saved under a random UUID, so a
+remote file shows that UUID as its title.
+
+## Nothing happens on the web
+
+The tab was probably blocked. Call `previewFile` from an event handler, and see
+[Web](/docs/guides/web#pop-up-blockers).
+
+## `canPreview` says `false` for a URL that opens fine
+
+For URLs, `canPreview` only reads the extension in the path. See
+[`canPreview`](/docs/api/can-preview).

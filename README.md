@@ -1,25 +1,20 @@
-<a href="https://www.linkedin.com/in/jeremy-magrin/">
-  <img src=".github/assets/expo-quick-look-banner.jpg" alt="@magrinj/expo-quick-look" width="100%" />
+<a href="https://magrinj.github.io/expo-quick-look/">
+  <img src="./.github/assets/banner.png" alt="expo-quick-look: not a WebView, the system viewer" width="100%" />
 </a>
 
-# @magrinj/expo-quick-look
+<div align="center">
 
-<a href="https://useffect.sh/seal/magrinj/expo-quick-look"><img align="right" width="120" src="https://useffect.sh/seal/magrinj/expo-quick-look.svg" alt="Maintained by useffect.sh"></a>
+[![npm version](https://img.shields.io/npm/v/@magrinj/expo-quick-look?color=17A957)](https://www.npmjs.com/package/@magrinj/expo-quick-look)
+[![npm downloads](https://img.shields.io/npm/dm/@magrinj/expo-quick-look?color=17A957)](https://www.npmjs.com/package/@magrinj/expo-quick-look)
+[![CI](https://github.com/magrinj/expo-quick-look/actions/workflows/ci.yml/badge.svg)](https://github.com/magrinj/expo-quick-look/actions/workflows/ci.yml)
+[![platforms](https://img.shields.io/badge/platforms-iOS%20%7C%20Android%20%7C%20Web-455049)](https://magrinj.github.io/expo-quick-look/docs/platform-differences/)
+[![license](https://img.shields.io/npm/l/@magrinj/expo-quick-look?color=0F1411)](./LICENSE)
 
-[![npm version](https://img.shields.io/npm/v/@magrinj/expo-quick-look.svg)](https://www.npmjs.com/package/@magrinj/expo-quick-look)
-[![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![platforms](https://img.shields.io/badge/platforms-iOS%20%7C%20Android%20%7C%20Web-brightgreen)
-![CI](https://github.com/magrinj/expo-quick-look/actions/workflows/ci.yml/badge.svg)
-![npm downloads](https://img.shields.io/npm/dm/@magrinj/expo-quick-look)
-[![docs](https://img.shields.io/badge/docs-Documentation-blue)](https://magrinj.github.io/expo-quick-look/docs/getting-started)
+**[Documentation](https://magrinj.github.io/expo-quick-look/docs/)** · **[Quick start](#quick-start)** · **[API](https://magrinj.github.io/expo-quick-look/docs/api/preview-file/)** · **[Example app](./example)**
 
-A native Expo module for previewing files using QuickLook on iOS and system viewers on Android.
+</div>
 
-## Why this library?
-
-- **Native rendering, not a WebView** — Uses iOS QuickLook and Android system viewers. Supports 100+ file formats out of the box with instant rendering, built-in search, and print support.
-- **Built for Expo** — Zero config, no native linking. Just `npx expo install` and go. Full TypeScript API with async/await. Works on both New and Old Architecture.
-- **More than just preview** — Remote file downloads with auth headers, iOS editing/markup, multi-file swipe navigation, thumbnail generation, and lifecycle events (`onWillDismiss`, `onDismiss`, `onEditedFile`, `onSavedEditedCopy`). Most alternatives only open a local file in read-only mode.
+Native file preview for Expo. One call opens a local file or a URL in QuickLook on iOS, in the apps the user already has on Android, and in a new tab on the web. Remote files are downloaded for you, with your auth headers.
 
 | iOS | Android |
 |:---:|:-------:|
@@ -29,194 +24,95 @@ A native Expo module for previewing files using QuickLook on iOS and system view
 |:---:|
 | <video src="https://github.com/user-attachments/assets/e25183d0-8a7a-403e-83e4-6f4a007d2127" width="640" /> |
 
-## Installation
-
-```bash
-npx expo install @magrinj/expo-quick-look
-```
-
-## API
-
-### `previewFile(options: PreviewFileOptions): Promise<void>`
-
-Opens a native file preview.
-
-- **iOS:** Presents `QLPreviewController` modally. Promise resolves when the user dismisses the preview.
-- **Android:** Launches an Intent chooser with `ACTION_VIEW`. Promise resolves immediately after launch.
-- **Web:** Opens the file in a new browser tab (`window.open`). Only `http(s):` and `blob:` URIs work (`data:` and `file://` don't). `requestOptions.headers` are ignored, and the promise resolves immediately even if the pop-up was blocked.
-
-```typescript
+```ts
 import ExpoQuickLook from '@magrinj/expo-quick-look';
 
 await ExpoQuickLook.previewFile({
-  uri: '/path/to/file.pdf',
-  // Android only
-  chooserTitle: 'Open with',
-  // iOS only - 'disabled' | 'createCopy' | 'updateContents'
-  editingMode: 'createCopy',
-});
-```
-
-**Remote files** are also supported — the library downloads the file automatically:
-
-```typescript
-await ExpoQuickLook.previewFile({
-  uri: 'https://example.com/document.pdf',
-});
-```
-
-**Authenticated downloads** — pass custom headers for protected endpoints:
-
-```typescript
-await ExpoQuickLook.previewFile({
   uri: 'https://api.example.com/documents/123/download',
   requestOptions: {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
+    headers: { Authorization: `Bearer ${token}` },
   },
 });
 ```
 
-### `previewFiles(options: PreviewFilesOptions): Promise<void>` *(iOS & Web)*
+## Features
 
-Opens a multi-file preview with swipe navigation.
+- 📄 **The system viewer.** `QLPreviewController` on iOS, an `ACTION_VIEW` chooser on Android, a browser tab on the web. No WebView, no PDF renderer to ship.
+- 🌐 **URLs and auth.** URLs are downloaded with your headers and named from `Content-Disposition`, the URL path or `Content-Type`, so an endpoint without an extension still opens as a PDF.
+- 🗂️ **Several files.** `previewFiles` opens one swipeable QuickLook preview on iOS.
+- ✏️ **Markup on iOS.** Save edits into a copy or into the original, and get the paths back as events.
+- 🔔 **Dismiss events on iOS.** `onWillDismiss` when the close animation starts, `onDismiss` when the preview is gone.
+- 🖼️ **Thumbnails on iOS** with `QLThumbnailGenerator`.
+- 🧪 **A Jest mock** at `@magrinj/expo-quick-look/mock`.
 
-- **iOS:** Presents `QLPreviewController` with swipe navigation between files.
-- **Web:** Opens each URI in its own browser tab. Browsers may block all but the first tab unless triggered by a direct user gesture.
+## Quick start
 
-```typescript
-await ExpoQuickLook.previewFiles({
-  uris: ['/path/to/file1.pdf', '/path/to/file2.png'],
-  initialIndex: 0,
-  editingMode: 'disabled',
-});
+**Requirements:** an Expo [development build](https://docs.expo.dev/develop/development-builds/introduction/) (the module is not in Expo Go) and iOS 15.1 or later. The example app runs on Expo SDK 57.
+
+**1. Install**
+
+```sh
+npx expo install @magrinj/expo-quick-look
 ```
 
-### `canPreview(uri: string): Promise<boolean>`
+**2. Rebuild the app**, for example with `npx expo run:ios` and `npx expo run:android`. There is no config plugin and nothing to configure.
 
-Checks whether a file can be previewed.
+**3. Preview a file**
 
-- **iOS:** Uses `QLPreviewController.canPreview`.
-- **Android:** Checks if any installed app can handle the file's MIME type.
-- **Web:** Always returns `true` — the browser decides how to handle the URL.
-
-```typescript
-const supported = await ExpoQuickLook.canPreview('/path/to/file.pdf');
-// or a remote URL
-const supported = await ExpoQuickLook.canPreview('https://example.com/doc.pdf');
+```ts
+await ExpoQuickLook.previewFile({ uri: 'https://example.com/report.pdf' });
 ```
 
-For remote URLs, this performs a best-effort check based on the file extension — no download occurs.
+> [!TIP]
+> On iOS the promise resolves when the user closes the preview. On Android and the web it resolves as soon as the viewer opens. See [Platform differences](https://magrinj.github.io/expo-quick-look/docs/platform-differences/).
 
-### `generateThumbnail(options: ThumbnailOptions): Promise<ThumbnailResult>` *(iOS only)*
+## Documentation
 
-Generates a thumbnail for a file.
+Everything is at **[magrinj.github.io/expo-quick-look](https://magrinj.github.io/expo-quick-look/docs/)**:
 
-```typescript
-const thumbnail = await ExpoQuickLook.generateThumbnail({
-  uri: '/path/to/file.pdf',
-  size: { width: 200, height: 200 },
-  scale: 2, // defaults to device scale
-});
-// thumbnail.uri - file:// URI to the generated PNG
-// thumbnail.width / thumbnail.height - pixel dimensions
-```
+- [Guides](https://magrinj.github.io/expo-quick-look/docs/guides/remote-files/): remote files, authenticated downloads, multi-file preview, editing, events, thumbnails, web and testing
+- [API reference](https://magrinj.github.io/expo-quick-look/docs/api/preview-file/): `previewFile`, `previewFiles`, `canPreview`, `generateThumbnail`, events and types
+- [Platform differences](https://magrinj.github.io/expo-quick-look/docs/platform-differences/)
+- [Troubleshooting](https://magrinj.github.io/expo-quick-look/docs/troubleshooting/): every error message and its cause
 
-> **Note:** `generateThumbnail` only supports local files. Pass a remote URL and it will throw an error.
->
-> **Web:** Not supported — throws an `ERR_UNAVAILABLE` error. Guard with `Platform.OS !== 'web'` if you target web.
+Coding agents can read the docs as [llms.txt](https://magrinj.github.io/expo-quick-look/llms.txt).
 
-## Types
+## Example app
 
-```typescript
-type RequestOptions = {
-  headers?: Record<string, string>;
-};
+[`example/`](./example) calls every function on iOS, Android and the web: local and remote files, authenticated downloads against a small test server, multi-file preview, markup, thumbnails and an event log.
 
-type PreviewFileOptions = {
-  uri: string;
-  requestOptions?: RequestOptions;
-  chooserTitle?: string;    // Android only
-  editingMode?: EditingMode; // iOS only
-};
+## Author
 
-type PreviewFilesOptions = {
-  uris: string[];
-  requestOptions?: RequestOptions;
-  initialIndex?: number;
-  editingMode?: EditingMode;
-};
+<table>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/magrinj"><img src="https://images.weserv.nl/?url=avatars.githubusercontent.com/u/3551795&w=160&h=160&fit=cover&mask=circle&output=png" width="80" alt="Jérémy Magrin" /></a><br />
+      <b><a href="https://github.com/magrinj">Jérémy Magrin</a></b><br />
+      <sub>Wrote the iOS, Android and web modules, the example app and the docs.</sub><br /><br />
+      <a href="https://buymeacoffee.com/magrinj"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?logo=buymeacoffee&logoColor=000" alt="Buy me a coffee" /></a>
+    </td>
+  </tr>
+</table>
 
-type EditingMode = 'disabled' | 'createCopy' | 'updateContents';
+<p align="center">
+  <a href="https://useffect.sh/seal/magrinj/expo-quick-look"><img width="120" src="https://useffect.sh/seal/magrinj/expo-quick-look.svg" alt="Maintained by useffect.sh"></a><br />
+  <sub>Jérémy is part of <a href="https://useffect.sh">useffect.sh</a>, a collective of senior React Native engineers.</sub>
+</p>
 
-type ThumbnailOptions = {
-  uri: string;
-  size: { width: number; height: number };
-  scale?: number;
-};
+### Contributors
 
-type ThumbnailResult = {
-  uri: string;
-  width: number;
-  height: number;
-};
-```
-
-## Events
-
-Subscribe using `addListener` or the `useEvent` hook from Expo.
-
-| Event | Platform | Payload |
-|-------|----------|---------|
-| `onWillDismiss` | iOS | `{}` |
-| `onDismiss` | iOS | `{}` |
-| `onEditedFile` | iOS | `{ filePath: string }` |
-| `onSavedEditedCopy` | iOS | `{ originalPath: string, editedPath: string }` |
-
-```typescript
-const subscription = ExpoQuickLook.addListener('onDismiss', () => {
-  console.log('Preview dismissed');
-});
-
-// Clean up
-subscription.remove();
-```
-
-## Platform Differences
-
-| Behavior | iOS | Android |
-|----------|-----|---------|
-| Preview style | In-app modal (QuickLook) | External app (Intent chooser) |
-| Promise resolution | On dismiss | Immediately after launch |
-| Multi-file preview | Supported | Not supported |
-| Editing/markup | Supported | Not supported |
-| Thumbnails | Supported | Not supported |
-| Events | All events | None |
-| Remote URL support | Download to temp + preview | Download to cache + launch |
-
-## Example
-
-See the [example app](./example/App.tsx) for a complete demo.
-
-## Support
-
-If you find this library useful, consider supporting its development:
-
-<a href="https://buymeacoffee.com/magrinj" target="_blank">
-  <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="50">
+<a href="https://github.com/magrinj/expo-quick-look/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=magrinj/expo-quick-look" alt="Contributors" />
 </a>
+
+Contributions are welcome: see [CONTRIBUTING.md](./.github/CONTRIBUTING.md).
+
+## Acknowledgements
+
+- [Expo Modules API](https://docs.expo.dev/modules/overview/), which the native code is written with.
+- Apple's [QuickLook](https://developer.apple.com/documentation/quicklook) framework, which does the previewing, the markup and the thumbnails on iOS.
+- [PDFObject](https://pdfobject.com) and [Lorem Picsum](https://picsum.photos), for the sample PDF and image in the example app.
 
 ## License
 
-[MIT](LICENSE)
-
----
-
-<p align="center">
-  Made with ❤️ by <a href="https://www.linkedin.com/in/jeremy-magrin/">Jérémy Magrin</a>, part of <a href="https://useffect.sh">useffect.sh</a>, a collective of senior React Native engineers
-</p>
-
-<p align="center">
-  If you find this useful, please star it ⭐ — it helps a lot!
-</p>
+[MIT](./LICENSE)

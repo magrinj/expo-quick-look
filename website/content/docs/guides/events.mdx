@@ -1,0 +1,71 @@
+---
+title: Events
+description: "Know when the preview starts closing, has closed, or a file was edited, on iOS."
+---
+
+<Callout title="iOS only">
+
+The events fire on iOS. On Android and the web, `addListener` works but no event ever arrives.
+
+</Callout>
+
+| Event | When | Payload |
+| --- | --- | --- |
+| `onWillDismiss` | The dismiss animation starts | `{}` |
+| `onDismiss` | The preview is gone | `{}` |
+| `onEditedFile` | Edits were written to the original (`'updateContents'`) | `{ filePath }` |
+| `onSavedEditedCopy` | Edits were saved to a copy (`'createCopy'`) | `{ originalPath, editedPath }` |
+
+## Subscribing
+
+The module is an event emitter:
+
+```ts
+const subscription = ExpoQuickLook.addListener('onDismiss', () => {
+  console.log('Preview closed');
+});
+
+subscription.remove();
+```
+
+In a component, `useEventListener` from `expo` removes the listener for you:
+
+```tsx
+import { useEventListener } from 'expo';
+import ExpoQuickLook from '@magrinj/expo-quick-look';
+
+export function DocumentScreen() {
+  useEventListener(ExpoQuickLook, 'onDismiss', () => {
+    console.log('Preview closed');
+  });
+  // ...
+}
+```
+
+## The dismiss lifecycle
+
+On iOS, `previewFile` and `previewFiles` resolve when the preview has closed, right after `onDismiss`.
+`onWillDismiss` comes earlier, when the close animation starts, so the screen underneath can update
+while the preview slides away.
+
+The example app uses it to hide a full-screen spinner before the preview is gone, not after:
+
+```tsx
+const [busy, setBusy] = useState(false);
+
+useEventListener(ExpoQuickLook, 'onWillDismiss', () => setBusy(false));
+
+const open = async () => {
+  setBusy(true);
+  try {
+    await ExpoQuickLook.previewFile({ uri: path });
+  } finally {
+    setBusy(false);
+  }
+};
+```
+
+## Opening a preview while one is open
+
+A new `previewFile` or `previewFiles` call closes the open preview first, without animation. The first
+call's promise resolves, and no dismiss events fire for it.

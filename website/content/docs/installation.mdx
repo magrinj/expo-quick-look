@@ -1,0 +1,61 @@
+---
+title: Installation
+description: "Add the package, rebuild the app, and call previewFile."
+---
+
+```sh
+npx expo install @magrinj/expo-quick-look
+```
+
+## Rebuild the app
+
+expo-quick-look is a native module, so it is not in Expo Go. Use a
+[development build](https://docs.expo.dev/develop/development-builds/introduction/) and rebuild it
+after installing:
+
+```sh
+npx expo run:ios
+npx expo run:android
+```
+
+With [Continuous Native Generation](https://docs.expo.dev/workflow/continuous-native-generation/),
+`npx expo prebuild` regenerates the native projects. In a bare React Native app, run
+`cd ios && pod install` before building.
+
+There is no config plugin and nothing to configure:
+
+- **iOS** links through autolinking. The minimum deployment target is iOS 15.1.
+- **Android** merges a `FileProvider` (authority `<applicationId>.ExpoQuickLookFileProvider`) and a
+  `<queries>` entry for `ACTION_VIEW` into your manifest. The first shares files with the viewer app,
+  the second lets [`canPreview`](/docs/api/can-preview) see the installed apps.
+- **Web** needs no setup.
+
+The example app runs on Expo SDK 57 with React Native 0.86.
+
+## Preview a file
+
+```ts
+import ExpoQuickLook from '@magrinj/expo-quick-look';
+
+await ExpoQuickLook.previewFile({ uri: 'https://example.com/report.pdf' });
+```
+
+`uri` takes a URL (`http://` or `https://`), a `file://` URI or a plain absolute path. For a file
+bundled with the app, get a local path with `expo-asset` first:
+
+```ts
+import { Asset } from 'expo-asset';
+
+const [asset] = await Asset.loadAsync(require('./assets/sample.pdf'));
+await ExpoQuickLook.previewFile({ uri: asset.localUri! });
+```
+
+<Callout title="Where local files can live on Android">
+
+The bundled `FileProvider` shares files from the app's cache and files directories and from external
+storage. Files from `expo-file-system`'s cache and document directories qualify.
+
+</Callout>
+
+On iOS the promise resolves when the user closes the preview; on Android and the web, right after the
+viewer opens. See [Platform differences](/docs/platform-differences).

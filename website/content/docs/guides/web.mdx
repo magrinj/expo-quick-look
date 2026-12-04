@@ -1,0 +1,58 @@
+---
+title: Web
+description: "On the web, previews open in a new browser tab."
+---
+
+The browser has no preview controller to present, but it has viewers for PDFs, images, text and
+video. So on the web, expo-quick-look opens the file in a new tab:
+
+```ts
+await ExpoQuickLook.previewFile({ uri: 'https://example.com/report.pdf' });
+// window.open(uri, '_blank', 'noopener,noreferrer')
+```
+
+## What works
+
+| Feature | Web |
+| --- | --- |
+| `previewFile` | Opens one tab |
+| `previewFiles` | Opens one tab per URI |
+| `canPreview` | Always `true`: the browser decides |
+| `generateThumbnail` | Rejects with `ERR_UNAVAILABLE` |
+| `requestOptions.headers` | Ignored |
+| `editingMode`, `chooserTitle` | Ignored |
+| Events | `addListener` works, nothing fires |
+
+## URIs
+
+Only `http:`, `https:` and `blob:` URIs open. Browsers refuse to open `data:` URLs in a new tab, and a
+web page cannot reach `file://` paths. For a file you generate, create a blob URL:
+
+```ts
+const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+await ExpoQuickLook.previewFile({ uri: url });
+```
+
+For a protected file, headers are not sent: fetch it yourself with the headers, then open a blob URL as
+above.
+
+## Pop-up blockers
+
+Browsers block a new tab unless it comes from a user gesture. Call `previewFile` from an event
+handler such as `onPress`, not from an effect or a timer.
+
+The promise resolves at once and cannot tell whether the tab opened: with `noopener`, `window.open`
+gives nothing back to check. `previewFiles` opens several tabs from one gesture, and browsers often let
+only the first one through.
+
+## Thumbnails
+
+Guard `generateThumbnail` if your app also targets the web:
+
+```ts
+import { Platform } from 'react-native';
+
+if (Platform.OS === 'ios') {
+  const thumbnail = await ExpoQuickLook.generateThumbnail({ uri, size: { width: 120, height: 120 } });
+}
+```

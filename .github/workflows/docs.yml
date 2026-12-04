@@ -1,46 +1,55 @@
-name: Deploy Documentation
+name: Docs
 
+# Deploys the docs site (website/, Next.js static export) to GitHub Pages.
+# PRs are checked by the "Docs site" job of ci.yml. `enablement: true` turns
+# Pages on at the first deploy.
 on:
   push:
-    branches: [main, master]
+    branches: [main]
+    paths:
+      - 'website/**'
+      - '.github/workflows/docs.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: website
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: oven-sh/setup-bun@v2
-
-      - name: Install root dependencies
-        run: bun install
-
-      - name: Install website dependencies
-        run: cd website && bun install
-
-      - name: Build documentation
-        run: cd website && bun run build
-
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          path: website/build
+          node-version: 22
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+        env:
+          PAGES_BASE_PATH: /expo-quick-look
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+        with:
+          path: website/out
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
+        with:
+          enablement: true
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5

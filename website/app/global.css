@@ -1,0 +1,292 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+
+/* magrin.fr palette: stone and ink, a green for fills, a darker green for text on light. */
+:root {
+  --hi-bg: #e5e7e2;
+  --hi-panel: #f1f2ee;
+  --hi-fg: #0f1411;
+  --hi-fg2: #455049;
+  --hi-fg3: #56605a;
+  --hi-acc: #0b6b36;
+  --hi-line: rgba(15, 20, 17, 0.12);
+  --hi-glow: rgba(176, 120, 80, 0.16);
+  --hi-inv: #0f1411;
+  --hi-inv-fg: #e5e7e2;
+  --hi-track: #d5d9d2;
+  --hi-them: #9aa39c;
+}
+
+.dark {
+  --hi-bg: #0f1411;
+  --hi-panel: #17211b;
+  --hi-fg: #e5e7e2;
+  --hi-fg2: #aebbb2;
+  --hi-fg3: #8f9c93;
+  --hi-acc: #17a957;
+  --hi-line: rgba(255, 255, 255, 0.12);
+  --hi-glow: rgba(122, 84, 56, 0.32);
+  --hi-inv: #e5e7e2;
+  --hi-inv-fg: #0f1411;
+  --hi-track: #1b231e;
+  --hi-them: #56605a;
+}
+
+@theme {
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-night: #0f1411;
+  --color-night-2: #17211b;
+  --color-snow: #e5e7e2;
+  --color-snow-2: #aebbb2;
+  --color-snow-3: #8f9c93;
+  --color-green: #17a957;
+}
+
+@theme inline {
+  --color-bg: var(--hi-bg);
+  --color-panel: var(--hi-panel);
+  --color-fg: var(--hi-fg);
+  --color-fg2: var(--hi-fg2);
+  --color-fg3: var(--hi-fg3);
+  --color-acc: var(--hi-acc);
+  --color-line: var(--hi-line);
+  --color-track: var(--hi-track);
+  --color-them: var(--hi-them);
+  --color-inv: var(--hi-inv);
+  --color-inv-fg: var(--hi-inv-fg);
+}
+
+/* Docs: the same stone, ink and green. */
+:root {
+  --color-fd-background: #e5e7e2;
+  --color-fd-foreground: #0f1411;
+  --color-fd-muted: #dde0da;
+  --color-fd-muted-foreground: #455049;
+  --color-fd-popover: #f1f2ee;
+  --color-fd-popover-foreground: #0f1411;
+  --color-fd-card: #f1f2ee;
+  --color-fd-card-foreground: #0f1411;
+  --color-fd-border: rgba(15, 20, 17, 0.12);
+  --color-fd-primary: #0b6b36;
+  --color-fd-primary-foreground: #e5e7e2;
+  --color-fd-secondary: #dde0da;
+  --color-fd-secondary-foreground: #0f1411;
+  --color-fd-accent: rgba(15, 20, 17, 0.07);
+  --color-fd-accent-foreground: #0f1411;
+  --color-fd-ring: #17a957;
+}
+
+.dark {
+  --color-fd-background: #0f1411;
+  --color-fd-foreground: #e5e7e2;
+  --color-fd-muted: #17211b;
+  --color-fd-muted-foreground: #aebbb2;
+  --color-fd-popover: #17211b;
+  --color-fd-popover-foreground: #e5e7e2;
+  --color-fd-card: #17211b;
+  --color-fd-card-foreground: #e5e7e2;
+  --color-fd-border: rgba(255, 255, 255, 0.12);
+  --color-fd-primary: #17a957;
+  --color-fd-primary-foreground: #0f1411;
+  --color-fd-secondary: #1b231e;
+  --color-fd-secondary-foreground: #e5e7e2;
+  --color-fd-accent: rgba(255, 255, 255, 0.07);
+  --color-fd-accent-foreground: #e5e7e2;
+  --color-fd-ring: #17a957;
+}
+
+.dark #nd-sidebar {
+  --color-fd-muted: #1b231e;
+  --color-fd-secondary: #1b231e;
+  --color-fd-muted-foreground: #aebbb2;
+}
+
+@utility wrap {
+  @apply mx-auto w-full max-w-[1264px] px-4 sm:px-6;
+}
+
+/* Display type: Instrument Sans, condensed, as on magrin.fr. */
+@utility disp {
+  font-family: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  font-stretch: 82%;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+html > body[data-scroll-locked] {
+  margin-right: 0px !important;
+  --removed-body-scroll-bar-size: 0px !important;
+}
+
+.press {
+  transition: transform 160ms var(--ease-out);
+}
+.press:active {
+  transform: scale(0.97);
+}
+
+/* Landing motion. Load-in for the hero, one-shot reveals on scroll, everything else on hover. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.enter {
+  animation: enter 0.8s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 80ms + 80ms);
+}
+@keyframes enter {
+  from { opacity: 0; transform: translateY(14px); filter: blur(6px); }
+}
+
+/* Viewfinder corners close in on their target. */
+.corner {
+  animation: corner 0.7s var(--ease-out) both;
+  animation-delay: var(--d, 0.55s);
+}
+@keyframes corner {
+  from { opacity: 0; transform: translate(var(--dx), var(--dy)); }
+}
+.c-tl { --dx: -10px; --dy: -10px; }
+.c-tr { --dx: 10px; --dy: -10px; }
+.c-bl { --dx: -10px; --dy: 10px; }
+.c-br { --dx: 10px; --dy: 10px; }
+
+/* A filtered element is painted within its box, and the display lines' 0.96 line height cuts the
+   descenders (y, p) while a filter runs. Extra room inside, taken back outside: same layout. */
+.glyph-room {
+  padding-block: 0.18em;
+  margin-block: -0.18em;
+}
+
+/* Out of focus (BlurWord): sharp at first, then blurred; hover brings it back. */
+.blur-word {
+  position: relative;
+  display: inline-block;
+  padding-block: 0.18em;
+  margin-block: -0.18em;
+  cursor: default;
+}
+.blur-sharp,
+.blur-word::after {
+  transition: opacity 0.5s var(--ease-out);
+  will-change: opacity;
+}
+.blur-sharp {
+  opacity: 0;
+}
+.blur-word::after {
+  content: attr(data-text) / "";
+  position: absolute;
+  inset: 0;
+  padding-block: 0.18em;
+  filter: blur(var(--r, 7px));
+  opacity: 0.75;
+  user-select: none;
+  pointer-events: none;
+}
+.blur-reveal { --r: 3px; }
+[data-in] .blur-reveal .blur-sharp {
+  animation: sharp-out 1.1s var(--ease-out) 0.9s backwards;
+}
+[data-in] .blur-reveal::after {
+  animation: soft-in 1.1s var(--ease-out) 0.9s backwards;
+}
+.blur-load .blur-sharp {
+  animation: sharp-out 1.1s var(--ease-out) 0.9s backwards;
+}
+.blur-load::after {
+  animation: soft-show 1.1s var(--ease-out) 0.9s backwards;
+}
+/* The hero's blurred copy is the page's largest paint (LCP), and Chrome counts text under an
+   opacity animation only once it ends. So it starts in the page's color: painted, not seen. */
+@keyframes soft-show {
+  from { color: var(--hi-bg); }
+}
+/* Comes into focus as the block scrolls in, and stays sharp. */
+.blur-focus { --r: 10px; }
+.blur-focus .blur-sharp { opacity: 1; }
+.blur-focus::after { opacity: 0; }
+.blur-focus .blur-sharp,
+.blur-focus::after {
+  transition-duration: 1s;
+  transition-delay: 0.35s;
+}
+@keyframes sharp-out {
+  from { opacity: 1; }
+}
+@keyframes soft-in {
+  from { opacity: 0; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .blur-word:hover .blur-sharp { opacity: 1; }
+  .blur-word:hover::after { opacity: 0; }
+}
+
+@media (scripting: enabled) {
+  [data-reveal]:not([data-in]) .rv { opacity: 0; transform: translateY(18px); }
+  [data-reveal]:not([data-in]) .rule { transform: scaleX(0); }
+  [data-reveal]:not([data-in]) .blur-sharp { opacity: 1; }
+  [data-reveal]:not([data-in]) .blur-reveal::after { opacity: 0; }
+  [data-reveal]:not([data-in]) .blur-focus .blur-sharp { opacity: 0; }
+  [data-reveal]:not([data-in]) .blur-focus::after { opacity: 0.75; }
+  [data-reveal]:not([data-in]) .cnr { opacity: 0; transform: translate(var(--dx), var(--dy)); }
+}
+.cnr {
+  transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out);
+  transition-delay: 0.15s;
+}
+.rv {
+  transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+.rule {
+  transform-origin: left;
+  transition: transform 1.2s var(--ease-out);
+}
+
+/* Platform tour: the active segment fills as its turn runs out, panes and videos swap in. */
+.seg-fill {
+  transform-origin: left;
+  transform: scaleX(var(--t, 0));
+}
+.swap {
+  animation: swap 0.45s var(--ease-out) both;
+}
+@keyframes swap {
+  from { opacity: 0; transform: translateY(6px); }
+}
+.held-hint {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+[data-held] .held-hint {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card .arrow { opacity: 0; transform: translateX(-6px); transition: opacity 0.2s ease, transform 0.2s var(--ease-out); }
+  .card:hover .arrow { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press { transition: none; }
+  .enter, .corner, .swap { animation-name: fade-in; }
+  .rv { transform: none !important; }
+  .rule, .cnr { transform: none !important; transition: none; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+/* Shiki's github-light reds, oranges and greys fall under 4.5:1 on the stone panel: darker shades. */
+.shiki span[style*='--shiki-light:#D73A49'] { --shiki-light: #b31d28 !important; }
+.shiki span[style*='--shiki-light:#E36209'] { --shiki-light: #a04100 !important; }
+.shiki span[style*='--shiki-light:#6A737D'] { --shiki-light: #59636e !important; }
+.shiki span[style*='--shiki-light:#22863A'] { --shiki-light: #1a7431 !important; }

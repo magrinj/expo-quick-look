@@ -31,7 +31,7 @@
     "open:ios": "xed example/ios",
     "open:android": "open -a \"Android Studio\" example/android",
     "docs": "cd website && bun run build",
-    "docs:dev": "cd website && bun start",
+    "docs:dev": "cd website && bun run dev",
     "release": "release-it"
   },
   "release-it": {
@@ -77,7 +77,7 @@
   },
   "author": "Jérémy Magrin <contact@magrin.fr> (magrinj)",
   "license": "MIT",
-  "homepage": "https://github.com/magrinj/expo-quick-look#readme",
+  "homepage": "https://magrinj.github.io/expo-quick-look/",
   "dependencies": {},
   "devDependencies": {
     "@release-it/conventional-changelog": "^10.0.6",

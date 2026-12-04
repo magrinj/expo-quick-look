@@ -1,0 +1,31 @@
+---
+title: Events
+description: "addListener and the four events, on iOS."
+---
+
+```ts
+addListener(eventName, listener): EventSubscription
+```
+
+The module is an Expo event emitter. Events fire on iOS only; on Android and the web, listening is
+safe and nothing arrives.
+
+| Event | Payload type | Payload |
+| --- | --- | --- |
+| `onWillDismiss` | `WillDismissEvent` | `{}` |
+| `onDismiss` | `DismissEvent` | `{}` |
+| `onEditedFile` | `EditedFileEvent` | `{ filePath: string }` |
+| `onSavedEditedCopy` | `SavedEditedCopyEvent` | `{ originalPath: string; editedPath: string }` |
+
+```ts
+import ExpoQuickLook, { type SavedEditedCopyEvent } from '@magrinj/expo-quick-look';
+
+const subscription = ExpoQuickLook.addListener('onSavedEditedCopy', (event: SavedEditedCopyEvent) => {
+  upload(event.editedPath);
+});
+
+subscription.remove();
+```
+
+`useEvent` and `useEventListener` from `expo` work with the module too. See the
+[Events guide](/docs/guides/events) for when each event fires.

@@ -1,0 +1,47 @@
+---
+title: Introduction
+description: "Native file preview for Expo: QuickLook on iOS, the installed apps on Android, a new tab on the web."
+---
+
+expo-quick-look opens files with the viewer the platform already has. You pass a local path or a URL,
+and the module does the rest:
+
+- **iOS** presents a `QLPreviewController` over the current screen. PDFs, images, text and the other
+  formats QuickLook reads open inside your app, with swipe navigation between several files, markup,
+  and events when the preview closes.
+- **Android** opens a chooser with the installed apps that can view the file type.
+- **Web** opens the file in a new browser tab.
+
+```ts
+import ExpoQuickLook from '@magrinj/expo-quick-look';
+
+await ExpoQuickLook.previewFile({
+  uri: 'https://api.example.com/documents/123/download',
+  requestOptions: {
+    headers: { Authorization: `Bearer ${token}` },
+  },
+});
+```
+
+## What it does
+
+- **Local files and URLs.** A URL is downloaded first, with your headers, and named after the
+  `Content-Disposition` header, the URL path or the `Content-Type` so the viewer knows its type. See
+  [Remote files](/docs/guides/remote-files).
+- **Several files at once** on iOS, in one swipeable preview. See
+  [Multi-file preview](/docs/guides/multi-file-preview).
+- **Editing on iOS.** QuickLook's markup tools can save into a copy or into the original. See
+  [Editing and markup](/docs/guides/editing).
+- **Events on iOS** when the preview starts closing, has closed, or a file was edited. See
+  [Events](/docs/guides/events).
+- **Thumbnails on iOS** with `QLThumbnailGenerator`. See [Thumbnails](/docs/guides/thumbnails).
+- **A Jest mock** at `@magrinj/expo-quick-look/mock`. See [Testing with Jest](/docs/guides/testing).
+
+The platforms behave differently in a few important ways, starting with when the promise resolves.
+[Platform differences](/docs/platform-differences) has the full comparison.
+
+## Next
+
+Start with [Installation](/docs/installation). The
+[example app](https://github.com/magrinj/expo-quick-look/tree/main/example) exercises every function
+on all three platforms.

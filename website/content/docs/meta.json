@@ -1,0 +1,14 @@
+{
+  "title": "expo-quick-look",
+  "pages": [
+    "index",
+    "installation",
+    "---Guides---",
+    "...guides",
+    "---API---",
+    "...api",
+    "---Reference---",
+    "platform-differences",
+    "troubleshooting"
+  ]
+}
